@@ -1,9 +1,9 @@
 # Builds the Windows release: release\DeskBuddy\ (DeskBuddy.exe + dbhook.exe, one shared folder)
-# and release\DeskBuddy-v2.0.0-windows.zip.
+# and release\DeskBuddy-v2.1.0-windows.zip.
 # Needs: pip install -r requirements.txt pyinstaller. Run: powershell -ExecutionPolicy Bypass -File build_exe.ps1
 $ErrorActionPreference = "Stop"
 Set-Location $PSScriptRoot
-$Version = "2.0.0"
+$Version = "2.1.0"
 $Out = Join-Path $PSScriptRoot "release"
 $App = Join-Path $Out "DeskBuddy"
 $Zip = Join-Path $Out "DeskBuddy-v$Version-windows.zip"
