@@ -26,7 +26,7 @@ Restart open Claude Code sessions so they pick up the hooks. To remove everythin
 
 ## What it does
 
-**Agents.** One card per Claude Code session: working, waiting or ⚠ needs you, with todo progress. Click a card for a terminal-style log of what it just did, plus model, context % and cost. A Windows notification fires when an agent needs you.
+**Agents.** One card per Claude Code session: working, waiting or ⚠ needs you, with todo progress. Click a card for a terminal-style log of what it just did, plus model, context % and cost. A soft chime plays when a session stops and waits for you (🔇 mutes it), and a Windows notification fires when one needs permission.
 
 ![Agent card streaming its activity log, todo bar advancing, then flipping to needs you](docs/agents.gif)
 
@@ -61,6 +61,15 @@ Paused apps are resumed when Desk Buddy quits, and on the next start if it crash
 Claude Code runs `dbhook.exe hook` on prompt, tool-use, stop and notification events, and `dbhook.exe statusline` for the status line.
 Each call writes one small JSON file under `~/.desk-buddy/` and exits; the panel reads those files every 2 s.
 No API keys, no network, no transcript upload. If you already have a `statusLine`, it is left alone (you just won't get the usage pill).
+
+The exe is unsigned, so read the hooks before installing. They are short:
+
+- [`hook.py`](hook.py) (~100 lines): per session, saves state, current action, todo counts and the last 12 log lines to `~/.desk-buddy/agents/<session>.json`. The log holds the first 120 characters of your prompts, shell commands and the last 4 lines of their output, on your disk only. The file is deleted on `SessionEnd`, and the panel drops cards idle for 30 min.
+- [`statusline.py`](statusline.py): saves model, context %, cost and plan usage % to `~/.desk-buddy/usage/<session>.json`.
+- [`dbhook.py`](dbhook.py) is the exe wrapper that runs those two unchanged.
+- [`install.py`](install.py) backs up `~/.claude/settings.json` to `settings.json.bak`, then adds the hook entries and a `statusLine` (only if you have none). It runs PowerShell once per shortcut to create the Startup and Start Menu shortcuts.
+
+The hooks use only `json`, `os`, `sys`, `time` and `datetime`: no network, no subprocesses.
 
 ## config.json
 

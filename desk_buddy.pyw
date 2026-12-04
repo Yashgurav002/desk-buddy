@@ -227,9 +227,16 @@ class Panel:
 
         states = {a.get("session_id"): a.get("state") for a in ags}
         if self.prev_states is not None:
+            quiet = ("waiting", "needs_you")
+            ding = False
             for a in ags:
-                if a.get("state") == "needs_you" and self.prev_states.get(a.get("session_id")) != "needs_you":
+                prev, state = self.prev_states.get(a.get("session_id")), a.get("state")
+                if state == "needs_you" and prev != "needs_you":
                     self.notify(f"{a.get('project', '?')} needs you", str(a.get("action", "")) or "Claude Code")
+                # chime when a session goes quiet; waiting -> needs_you (the idle reminder) stays silent
+                ding = ding or (state in quiet and prev not in quiet)
+            if ding:
+                self.chime()
         self.prev_states = states
 
         if self.pressure.update(snap["ram"], now):
@@ -267,6 +274,15 @@ class Panel:
             try:
                 import winsound
                 winsound.MessageBeep(winsound.MB_ICONEXCLAMATION)
+            except Exception:
+                pass
+
+    def chime(self):
+        """Soft sound when an agent stops and waits for you (softer than the RAM warning beep)."""
+        if not self.muted:
+            try:
+                import winsound
+                winsound.MessageBeep(winsound.MB_OK)
             except Exception:
                 pass
 
@@ -581,6 +597,7 @@ def selftest():
     p.usage = {"five_hour": {"pct": 42, "resets_at": now + 7830}, "seven_day": {"pct": 18, "resets_at": now + 273630},
                "sessions": {"a": {"model": "Opus", "ctx_pct": 23, "cost_usd": 0.42}}}
     p.muted = True
+    p.chime = lambda: p.notes.append("CHIME")
     t0 = now
     leak = [{"name": "Chrome", "growth_mb": 1230, "minutes": 30}]
     frames = [
@@ -610,6 +627,11 @@ def selftest():
     assert "BANNER RAM 88%" in notes and "Kiro" in notes, notes
     assert "Waiting for permission: Bash" in notes, notes
     assert notes.count("Chrome +1.2 GB in 30 min") == 1, notes
+    assert "CHIME" not in notes, notes  # b went waiting -> needs_you: idle reminder, no chime
+    p.apply(snap, [dict(ags[0], state="waiting"), dict(ags[0], session_id="c", state="needs_you"), ags[1]], now=t0 + 20)
+    assert p.notes.count("CHIME") == 1, p.notes  # a stopped and c needs you: one chime for both
+    p.apply(snap, [dict(ags[0], state="needs_you"), ags[1]], now=t0 + 22)
+    assert p.notes.count("CHIME") == 1, p.notes  # a: waiting -> needs_you stays silent
     assert p.banner and "Chrome +1.2 GB" in p.banner[0], p.banner
     assert p.book.is_paused("Kiro") and not p.book.is_paused("Chrome"), p.book.paused
     assert "5h 42% · wk 18%" in texts, texts
