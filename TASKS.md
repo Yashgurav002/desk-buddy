@@ -57,7 +57,7 @@ Rules for every task: Python 3.11 standard library + `psutil` only. No new depen
 - [x] When collapsed: only the header, showing `CPU 68% · RAM 81%`.
 - [x] Refresh: system/apps/agents every 2 s via `after()`. Notion every 5 min on a background thread. The UI thread never blocks.
 - [x] Pressure banner (F3) with a [Close] button and an optional `winsound` beep; a new-app toast (F4) that hides after 4 s.
-- [x] Single instance: a second launch exits (lock or socket on 127.0.0.1).
+- [x] Single instance: a second launch exits (named mutex per data folder; was a 127.0.0.1 port until v2.1.1).
 - [x] `test_ui.py`: builds the window with `--selftest` (renders a few frames with fake data, then destroys itself), runs it, and checks the process RSS is < 50 MB.
 
 ## Wave 3 — integration

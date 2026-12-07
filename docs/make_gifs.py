@@ -3,7 +3,7 @@
 python docs/make_gifs.py            -> docs/demo.gif, agents.gif, apps.gif, usage.gif
 python docs/make_gifs.py --frames   also dumps every 10th frame as PNG to a temp dir (prints where)
 
-Uses a temp DESK_BUDDY_HOME and port 47995, never pauses a real process (all pids are []),
+Uses a temp DESK_BUDDY_HOME (so its own single-instance lock), never pauses a real process (all pids are []),
 and grabs frames with PIL.ImageGrab from the window's on-screen box, so keep it unobstructed.
 """
 import ctypes
@@ -13,7 +13,6 @@ import tempfile
 
 HOME = tempfile.mkdtemp(prefix="db-gifs-")
 os.environ["DESK_BUDDY_HOME"] = HOME
-os.environ["DESK_BUDDY_PORT"] = "47995"
 with open(os.path.join(HOME, "state.json"), "w") as f:
     f.write('{"x": 120, "y": 60}')  # away from the corner where a real panel usually sits
 try:

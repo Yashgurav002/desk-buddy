@@ -13,7 +13,7 @@ A 340 px always-on-top panel: CPU, RAM, the apps actually eating it (grouped, wi
 
 ## Download
 
-1. Grab **`DeskBuddy-v2.1.0-windows.zip`** from [the latest release](https://github.com/Yashgurav002/desk-buddy/releases/latest).
+1. Grab **`DeskBuddy-v2.1.1-windows.zip`** from [the latest release](https://github.com/Yashgurav002/desk-buddy/releases/latest).
 2. Unzip it anywhere you'll keep it (e.g. `C:\Tools\DeskBuddy\`) and run **`DeskBuddy.exe`**.
 3. Windows shows *"Windows protected your PC"* because the exe isn't code-signed. Click **More info → Run anyway**.
 

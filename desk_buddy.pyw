@@ -6,7 +6,6 @@ python desk_buddy.pyw --selftest  render a few frames with fake data, print RSS,
 import json
 import os
 import queue
-import socket
 import sys
 import tempfile
 import threading
@@ -30,21 +29,24 @@ FACES = ["#7c5cff", "#22c3ee", "#f472b6", "#34d399", "#fb923c", "#facc15"]
 F = ("Segoe UI", 9)
 FS = ("Segoe UI", 8)
 FB = ("Segoe UI", 9, "bold")
-PORT = int(os.environ.get("DESK_BUDDY_PORT", "47653"))
 HOME = os.environ.get("DESK_BUDDY_HOME") or os.path.join(os.path.expanduser("~"), ".desk-buddy")
 STATE = os.path.join(HOME, "state.json")
 NO_USAGE = {"five_hour": None, "seven_day": None, "sessions": {}}
 
 
-def single_instance():
-    """Hold a socket on 127.0.0.1 for the life of the process; None if another panel has it."""
-    s = socket.socket()
-    try:
-        s.bind(("127.0.0.1", PORT))
-        return s
-    except OSError:
-        s.close()
+def single_instance(home=HOME):
+    """Named mutex per data folder, held for the life of the process; None if another panel has it.
+    (Was a localhost port, but Windows/Hyper-V can reserve that port range and block every launch.)"""
+    import ctypes
+    import zlib
+    k32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    k32.CreateMutexW.restype = ctypes.c_void_p
+    name = "Local\\DeskBuddy-%08x" % zlib.crc32(os.path.abspath(home).lower().encode())
+    h = k32.CreateMutexW(None, False, name)
+    if h and ctypes.get_last_error() == 183:  # ERROR_ALREADY_EXISTS
+        k32.CloseHandle(ctypes.c_void_p(h))
         return None
+    return h or True  # if the mutex can't be created at all, still start rather than never
 
 
 def load_rules(home=HOME):
